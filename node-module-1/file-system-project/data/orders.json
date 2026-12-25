@@ -1,0 +1,14 @@
+[
+  {
+    "id": 101,
+    "customer": "Rahul",
+    "product": "iPhone",
+    "status": "confirmed"
+  },
+  {
+    "id": 103,
+    "customer": "Mir",
+    "product": "Watch",
+    "status": "Approved"
+  }
+]
