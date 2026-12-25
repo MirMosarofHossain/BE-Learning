@@ -1,0 +1,18 @@
+[
+  {
+    "customer": "Mir",
+    "product": "iPhone",
+    "price": 800,
+    "currency": "$",
+    "createdAt": 1798212124535,
+    "id": 1
+  },
+  {
+    "customer": "Kanchan",
+    "product": "iPhone 16",
+    "price": 900,
+    "currency": "$",
+    "createdAt": 1798212161905,
+    "id": 2
+  }
+]
