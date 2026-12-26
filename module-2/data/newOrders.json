@@ -1,0 +1,24 @@
+[
+  {
+    "customer": "Kanchan",
+    "product": "iPhone 15+",
+    "price": 3400,
+    "currency": "$",
+    "id": 1,
+    "status": "shiped"
+  },
+  {
+    "customer": "Mir",
+    "product": "iPhone 15",
+    "price": 3000,
+    "currency": "$",
+    "id": 2
+  },
+  {
+    "customer": "Mir",
+    "product": "iPhone 15",
+    "price": 3000,
+    "currency": "$",
+    "id": 3
+  }
+]

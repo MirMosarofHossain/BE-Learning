@@ -1,9 +1,10 @@
 import http from "node:http"
-import { createOrder, getAllOrders } from "./orderService.js";
+import { createOrder, getAllOrders, getOrderById } from "./orderService.js";
 
 const server2 = http.createServer(async(req, res)=>{
     const url = req.url
     const method = req.method
+    const parts = url.split("/")
     if (url == "/api/order" && method == "POST") {
         let body = "";
         req.on("data",(chunk)=>{
@@ -52,7 +53,22 @@ const server2 = http.createServer(async(req, res)=>{
             
         }
    
-    }else{
+    }else if(parts.length > 2  && parts.includes('orders') ){
+        const id = Number(parts[parts.length - 1])
+        const data = await getOrderById(id)
+        console.log(id, "id", data);
+        
+
+        res.writeHead(200, {
+            "content-type" : "application/json"
+        })
+        res.end(JSON.stringify({
+            msg: "success",
+            data: data
+        }))
+
+    }
+    else{
         res.writeHead(400, {
           "Content-Type": "application/json",
         });

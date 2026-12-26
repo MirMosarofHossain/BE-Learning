@@ -24,3 +24,16 @@ export const createOrder = async (order)=>{
         throw error;
     }
 }
+
+export const getOrderById = async(id)=>{
+try {
+    const allOrders = await getAllOrders();
+    console.log(allOrders);
+    
+    const res = allOrders.find((order)=> order.id === id);
+    console.log(res, id);
+    return res;
+} catch (error) {
+    throw error;
+}
+}
