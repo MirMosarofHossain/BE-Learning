@@ -1,4 +1,5 @@
 import poll from "../config/db.js";
+import prisma from "../config/prisma.js";
 import { AppError } from "../error.js";
 
 export const getAllProducts = async (limit = 100, page = 1, minPrice, maxPrice, search) => {
@@ -51,6 +52,48 @@ export const getAllProducts = async (limit = 100, page = 1, minPrice, maxPrice, 
   };
 };
 
+export const getAllProductsUsingPrisma = async (
+  limit = 100,
+  page = 1,
+  minPrice,
+  maxPrice,
+  search,
+) => {
+  const offset = (page - 1) * limit;
+  const whereObject = {}
+
+  if (minPrice !== undefined) {
+    whereObject.price = {...whereObject.price, gte: Number(minPrice)}
+  }
+  if (maxPrice !== undefined) {
+     whereObject.price = { ...whereObject.price, lte: Number(maxPrice) };
+  }
+  if (search !== undefined) {
+   whereObject.name = {...whereObject.name, contains: search, mode: 'insensitive'}
+  }
+
+  const [result, countResult] = await Promise.all([
+    prisma.product.findMany({
+      where:whereObject,
+      orderBy: {
+        id: 'desc'
+      },
+      skip: offset,
+      take: limit
+    }),
+    prisma.product.count({
+      where: whereObject
+    }),
+  ]);
+  return {
+    data: result ?? [],
+    total: countResult,
+    page,
+    limit,
+    totalPages: Math.ceil(Number(countResult) / limit),
+  };
+};
+
 export const getProductById = async (id) => {
   const query = `SELECT * FROM products WHERE id=$1`;
   const result = await poll.query(query, [id]);
@@ -65,6 +108,19 @@ export const getProductById = async (id) => {
     data: result.rows ?? [],
     total: result.rowCount ?? 0,
   };
+};
+export const getProductByIdUsingPrisma = async (id) => {
+  try {
+    const result = await prisma.product.findUnique({
+      where:{id: id}
+    })
+    if(!result){
+      throw new AppError({ msg: "Product not found", statusCode: 404 });
+    }
+    return result;
+  } catch (error) {
+    throw error
+  }
 };
 
 export const postProduct = async (productData) => {
@@ -97,6 +153,28 @@ RETURNING *
     throw error;
   }
 };
+export const postProductUsingPrisma = async (productData) => {
+  try {
+    const result = await prisma.product.create({
+      data:productData
+    })
+    console.log(result);
+    return result;
+  } catch (error) {
+    if (error.code == "P2002") {
+      const target = error.meta?.target;
+      const key = Array.isArray(target) ? target[0] : target || "field";
+      const msg = `product ${key} is already exist`;
+      const err = new AppError({
+        msg,
+        statusCode: 409,
+      });
+
+      throw err;
+    }
+    throw error;
+  }
+};
 
 export const updateProductById = async (id, payload) => {
   try {
@@ -107,7 +185,7 @@ export const updateProductById = async (id, payload) => {
         RETURNING *`;
     const result = await poll.query(query, [name, price, sku, stock, id]);
     if (result.rowCount === 0) {
-      throw new AppError("Product not found", 404);
+      throw new AppError({msg:"Product not found", statusCode :404});
     }
     return result.rows;
   } catch (error) {
@@ -118,6 +196,33 @@ export const updateProductById = async (id, payload) => {
           : error.constraint == "products_name_unique"
             ? "name"
             : error.constraint;
+      const msg = `product ${key} is already exist`;
+      const err = new AppError({
+        msg,
+        statusCode: 409,
+      });
+
+      throw err;
+    }
+    throw error;
+  }
+};
+export const updateProductByIdUsingPrism = async (id, payload) => {
+  try {
+    const result = await prisma.product.update({
+      where:{
+        id: id
+      },
+      data:payload
+    })
+    return result;
+  } catch (error) {
+     if (error.code == "P2025") {
+       throw new AppError({ msg: "Product not found", statusCode: 404 });
+     }
+    if (error.code == "P2002") {
+      const target = error.meta?.target;
+      const key = Array.isArray(target) ? target[0] : target ||'field'
       const msg = `product ${key} is already exist`;
       const err = new AppError({
         msg,
@@ -143,3 +248,18 @@ export const deleteProductById = async (id) => {
     throw error;
   }
 };
+
+export const deleteProductByIdUsingPrisma = async (id) => {
+  try {
+    const result = await prisma.product.delete({
+      where:{id: id}
+    })
+    return result;
+  } catch (error) {
+     if (error.code == "P2025") {
+       throw new AppError({ msg: "Product not found", statusCode: 404 });
+     }
+    throw error;
+  }
+};
+
